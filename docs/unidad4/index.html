@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un minijuego de tenis para dos jugadores, controlado con las manos o el teclado.">
+  <meta name="theme-color" content="#f2f0e5">
+  <title>Rally Court | Tenis para dos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Rally Court, inicio">
+      <span class="wordmark-ball" aria-hidden="true"></span>
+      <span>RALLY<span class="wordmark-light">COURT</span></span>
+    </a>
+    <span class="header-note">ARCADE DE TENIS · 2 JUGADORES</span>
+  </header>
+
+  <main class="app-shell">
+    <section class="screen menu-screen" id="menuScreen" aria-labelledby="menuTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">PARTIDO LOCAL · UNA CÁMARA · DOS LADOS</p>
+        <h1 id="menuTitle">La pista<br><span>es vuestra.</span></h1>
+        <p class="hero-description">Colocaos a cada lado de la cámara y devolved la pelota antes de que toque la línea. Cada mano mueve su raqueta.</p>
+        <div class="rules-stamp">
+          <strong>10</strong>
+          <span>puntos para ganar<br><b>ventaja de 2</b></span>
+        </div>
+        <div class="court-illustration" aria-hidden="true">
+          <div class="illustration-net"></div>
+          <span class="illustration-ball"></span>
+          <span class="illustration-caption">LISTOS PARA EL SAQUE</span>
+        </div>
+      </div>
+
+      <section class="setup-card" aria-labelledby="setupTitle">
+        <div class="setup-heading">
+          <div>
+            <p class="eyebrow">01 / PREPARACIÓN</p>
+            <h2 id="setupTitle">¿Quién juega?</h2>
+          </div>
+          <span class="setup-count">01—02</span>
+        </div>
+
+        <form id="setupForm">
+          <div class="player-fields">
+            <div class="player-field player-field-left">
+              <label for="playerOneName"><span>J1</span> LADO IZQUIERDO</label>
+              <input id="playerOneName" name="playerOne" type="text" maxlength="18" value="Jugador 1" autocomplete="off" required>
+              <small>W / S para jugar sin cámara</small>
+            </div>
+            <div class="player-field player-field-right">
+              <label for="playerTwoName"><span>J2</span> LADO DERECHO</label>
+              <input id="playerTwoName" name="playerTwo" type="text" maxlength="18" value="Jugador 2" autocomplete="off" required>
+              <small>↑ / ↓ para jugar sin cámara</small>
+            </div>
+          </div>
+          <div class="surface-select">
+            <div class="surface-select-heading">
+              <span>ELIGE LA SUPERFICIE</span>
+              <span id="surfaceDescription">Ritmo equilibrado y bote regular.</span>
+            </div>
+            <div class="surface-options" role="group" aria-label="Tipo de pista">
+              <button class="surface-option" type="button" data-surface="clay" aria-pressed="false">
+                <span class="surface-swatch swatch-clay" aria-hidden="true"></span>
+                <span><strong>Tierra batida</strong><small>Más agarre · bote alto</small></span>
+              </button>
+              <button class="surface-option is-selected" type="button" data-surface="hard" aria-pressed="true">
+                <span class="surface-swatch swatch-hard" aria-hidden="true"></span>
+                <span><strong>Pista dura</strong><small>Ritmo equilibrado</small></span>
+              </button>
+              <button class="surface-option" type="button" data-surface="grass" aria-pressed="false">
+                <span class="surface-swatch swatch-grass" aria-hidden="true"></span>
+                <span><strong>Césped</strong><small>Rápido · bote bajo</small></span>
+              </button>
+            </div>
+            <div class="surface-preview" id="surfacePreview" role="img" aria-label="Vista previa de pista dura">
+              <span class="surface-preview-court">
+                <span class="surface-preview-half preview-half-left"></span>
+                <span class="surface-preview-half preview-half-right"></span>
+                <span class="surface-preview-net"></span>
+                <span class="surface-preview-ball"></span>
+              </span>
+            </div>
+          </div>
+          <button class="button button-start" type="submit">Empezar partido <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <div class="camera-setup">
+          <div class="camera-heading">
+            <div>
+              <p class="eyebrow">02 / CONTROL POR MOVIMIENTO</p>
+              <h3>Activa una cámara</h3>
+            </div>
+            <span class="camera-indicator" id="cameraIndicator" aria-hidden="true"></span>
+          </div>
+          <div class="camera-preview">
+            <video id="cameraVideo" autoplay playsinline muted aria-label="Vista previa de la cámara"></video>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <span class="camera-glyph" aria-hidden="true">◉</span>
+              <strong>La pista empieza aquí</strong>
+              <span>La imagen se procesa en este dispositivo.</span>
+            </div>
+            <span class="preview-label" id="previewLabel">SIN CÁMARA</span>
+          </div>
+          <p class="camera-message" id="cameraMessage" role="status" aria-live="polite">La cámara es opcional: también podéis usar teclado o controles táctiles.</p>
+          <div class="camera-options">
+            <label for="cameraSelect">Dispositivo</label>
+            <select id="cameraSelect">
+              <option value="">Cámara predeterminada</option>
+            </select>
+            <label class="mirror-option" for="mirrorToggle">
+              <input id="mirrorToggle" type="checkbox" checked>
+              Vista espejo
+            </label>
+          </div>
+          <div class="camera-buttons">
+            <button class="button button-camera" id="startCamera" type="button">Activar cámara</button>
+            <button class="button button-stop" id="stopCamera" type="button" disabled>Desconectar</button>
+          </div>
+          <p class="camera-error" id="cameraError" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section class="how-to" aria-labelledby="howToTitle">
+        <div class="how-to-heading">
+          <p class="eyebrow">REGLAS DE LA PISTA</p>
+          <h2 id="howToTitle">Un rally, dos raquetas.</h2>
+        </div>
+        <div class="instruction-grid">
+          <article class="instruction">
+            <span class="instruction-number">01</span>
+            <div><h3>Manos a la pista</h3><p>La mano izquierda de la imagen controla el lado izquierdo; la derecha, el otro. Mueve la mano para colocar tu raqueta.</p></div>
+          </article>
+          <article class="instruction">
+            <span class="instruction-number">02</span>
+            <div><h3>Devuelve la pelota</h3><p>Cuando la pelota llegue a tu lado, tu raqueta debe interceptarla. Si se escapa, el rival suma un punto.</p></div>
+          </article>
+          <article class="instruction">
+            <span class="instruction-number">03</span>
+            <div><h3>Gana por dos</h3><p>El partido llega a 10 puntos; desde el empate a 9, hay que sacar dos puntos de ventaja.</p></div>
+          </article>
+        </div>
+        <p class="camera-footnote">Para usar dos manos a la vez, coloca a cada jugador en su mitad de la imagen. Si no hay cámara, jugad con los controles indicados en cada lado.</p>
+      </section>
+    </section>
+
+    <section class="screen match-screen" id="matchScreen" aria-labelledby="matchTitle" hidden>
+      <div class="match-topbar">
+        <button class="text-button" id="exitMatch" type="button"><span aria-hidden="true">←</span> Menú</button>
+        <div class="match-title">
+          <p class="eyebrow">PARTIDO LOCAL</p>
+          <h1 id="matchTitle" tabindex="-1">Rally Court</h1>
+        </div>
+        <span class="match-rule"><span id="matchSurfaceLabel">PISTA DURA</span> · A 10 / +2</span>
+      </div>
+
+      <div class="scoreboard" aria-label="Marcador del partido">
+        <div class="score-player score-left">
+          <span class="score-side">LADO IZQUIERDO · J1</span>
+          <strong id="playerOneLabel">Jugador 1</strong>
+          <span class="score-number" id="playerOneScore">0</span>
+        </div>
+        <span class="score-divider" aria-hidden="true">—</span>
+        <div class="score-player score-right">
+          <span class="score-side">LADO DERECHO · J2</span>
+          <strong id="playerTwoLabel">Jugador 2</strong>
+          <span class="score-number" id="playerTwoScore">0</span>
+        </div>
+      </div>
+
+      <div class="deuce-notice" id="deuceNotice" role="status" aria-live="polite" hidden>
+        <strong>¡9 — 9!</strong>
+        <span>Tras cuatro devoluciones seguidas, se activa el efecto de fuego.</span>
+      </div>
+      <p class="match-status" id="matchStatus" role="status" aria-live="polite">Mueve las manos para colocar las raquetas.</p>
+      <div class="serve-prompt" id="servePrompt" hidden>
+        <p class="serve-message" id="serveMessage" role="status" aria-live="polite"></p>
+        <button class="button button-serve" id="serveButton" type="button" disabled>Sacar</button>
+      </div>
+      <p class="power-up-indicator" id="powerUpIndicator" role="status" aria-live="polite" hidden></p>
+
+      <div class="court-frame">
+        <canvas id="tennisCourt" aria-label="Pista de tenis dividida en dos mitades. La pelota rebota entre las raquetas de ambos jugadores."></canvas>
+        <div class="court-label court-label-left" aria-hidden="true">J1</div>
+        <div class="court-label court-label-right" aria-hidden="true">J2</div>
+        <div class="match-result" id="matchResult" hidden>
+          <p class="eyebrow">PARTIDO TERMINADO</p>
+          <h2 id="winnerMessage">¡Victoria!</h2>
+          <p id="finalScore">0 — 0</p>
+          <button class="button button-start" id="playAgain" type="button">Jugar otra vez</button>
+        </div>
+      </div>
+
+      <div class="touch-controls" aria-label="Controles alternativos de las raquetas">
+        <div class="touch-player">
+          <span><b>J1</b> <span id="touchPlayerOne">Jugador 1</span></span>
+          <div class="direction-buttons">
+            <button type="button" class="direction-button" data-player="0" data-direction="-1" aria-label="Mover raqueta del jugador 1 hacia arriba">↑</button>
+            <button type="button" class="direction-button" data-player="0" data-direction="1" aria-label="Mover raqueta del jugador 1 hacia abajo">↓</button>
+          </div>
+        </div>
+        <p class="touch-hint">O usa W / S y ↑ / ↓</p>
+        <div class="touch-player touch-player-right">
+          <span><b>J2</b> <span id="touchPlayerTwo">Jugador 2</span></span>
+          <div class="direction-buttons">
+            <button type="button" class="direction-button" data-player="1" data-direction="-1" aria-label="Mover raqueta del jugador 2 hacia arriba">↑</button>
+            <button type="button" class="direction-button" data-player="1" data-direction="1" aria-label="Mover raqueta del jugador 2 hacia abajo">↓</button>
+          </div>
+        </div>
+      </div>
+      <button class="button button-outline" id="backToMenu" type="button">Volver a preparar jugadores</button>
+    </section>
+
+    <footer class="site-footer">
+      <span>Rally Court · Proyecto personal de Desarrollo de Interfaces, Unidad 4</span>
+      <span>La cámara no graba ni envía imágenes</span>
+    </footer>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

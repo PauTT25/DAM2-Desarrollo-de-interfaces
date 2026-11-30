@@ -14,14 +14,18 @@ export class CameraComponent extends EventTarget {
     return devices.filter(device => device.kind === "videoinput");
   }
 
-  async start(deviceId = "") {
+  async start(deviceId = "", resolution = { width: 1280, height: 720 }) {
     this.stop();
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("El navegador no permite acceder a la cámara. Usa localhost o una página HTTPS.");
     }
+    const dimensions = {
+      width: { ideal: resolution.width },
+      height: { ideal: resolution.height }
+    };
     const video = deviceId
-      ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-      : { width: { ideal: 1280 }, height: { ideal: 720 } };
+      ? { deviceId: { exact: deviceId }, ...dimensions }
+      : dimensions;
 
     this.#stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
     this.#video.srcObject = this.#stream;

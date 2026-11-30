@@ -79,6 +79,10 @@ Las posiciones son esquemáticas, para facilitar la actividad y hacer los puntos
 
 Consulta [TESTS.md](./TESTS.md) para el recorrido de verificación.
 
+## Proyecto de Unidad 4
+
+El minijuego de tenis para dos jugadores, controlado por cámara o teclado, está en [unidad4/](./unidad4/). Su guía de ejecución y pruebas está en [unidad4/README.md](./unidad4/README.md).
+
 ## Autoría
 
 Proyecto académico para el módulo **Desarrollo de Interfaces**, Unidad 3: **Creación de componentes visuales**.

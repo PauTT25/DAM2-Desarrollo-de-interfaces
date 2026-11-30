@@ -94,5 +94,7 @@ select{background:#202b40;color:#e5e9f2;border:1px solid #374862;border-radius:9
 .metrics strong{font:600 17px 'Space Grotesk',sans-serif}
 .help-card p:not(.eyebrow){color:#b4bdce;font-size:11px;line-height:1.8;margin:0}
 footer{display:flex;justify-content:space-between;color:#69758a;font-size:10px;margin:24px 3px 0}
+.project-link{color:#c3b4ff;text-decoration:none}
+.project-link:hover{text-decoration:underline}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.side-panel>.panel-heading,.gesture-card,.legend,.control-actions,.privacy-note{grid-column:1/-1}.gesture-card{margin:4px 0 10px}.bottom-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.layout{margin-top:28px}.intro{display:block}.status-pill{display:inline-flex;margin-top:18px}.camera-actions{align-items:stretch}.camera-select-label{margin-left:0;align-self:center}.camera-actions select{flex:1}.template-actions{align-items:center}.thread-picker{margin-left:0;flex-wrap:wrap}.thread-picker>span{width:100%}.camera-preview{top:8px;right:8px;width:26%}.camera-hint{bottom:8px;left:8px;font-size:9px;max-width:65%}.top-note{font-size:8px}.main-panel,.side-panel{padding:15px}.metrics{gap:5px}.completion-card{align-items:flex-start;gap:8px;padding:10px}.completion-art{width:90px;min-width:90px;height:90px}.completion-copy h3{font-size:16px}footer{gap:10px;flex-direction:column}}
