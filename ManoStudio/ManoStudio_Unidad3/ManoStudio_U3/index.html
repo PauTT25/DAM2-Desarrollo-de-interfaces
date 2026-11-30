@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Une constelaciones con la mano y descubre la figura que forman.">
+  <title>ManoStudio | Hilos de estrellas</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ManoStudio inicio">
+      <span class="brand-mark">M</span><span>ManoStudio</span>
+    </a>
+    <span class="top-note">HILOS DE ESTRELLAS</span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">UN VIAJE POR EL CIELO</p>
+        <h1>Conecta las estrellas.<br><span>Descubre la constelación.</span></h1>
+        <p class="intro-copy">Elige una constelación y une sus estrellas con tu mano. Cuando completes el patrón, aparecerá la figura que esconde el cielo.</p>
+      </div>
+      <div class="status-pill"><span id="statusDot" class="status-dot"></span><span id="statusText">Cámara desconectada</span></div>
+    </section>
+
+    <section class="workspace">
+      <div class="main-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">01 / MAPA ESTELAR</p><h2 id="boardTitle">Orión · El cazador</h2></div>
+          <span class="live-tag"><span></span> CIELO NOCTURNO</span>
+        </div>
+
+        <div class="drawing-stage" id="drawingStage">
+          <canvas id="handCanvas" aria-label="Lienzo interactivo para conectar las estrellas"></canvas>
+          <div class="drawing-cursor" id="drawingCursor" aria-hidden="true"></div>
+          <div class="camera-preview" id="cameraPreview">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <strong>Vista de cámara</strong>
+              <span>Actívala para seguir tu mano.</span>
+            </div>
+            <button class="preview-drag-handle" id="cameraDragHandle" type="button" aria-label="Mover vista de cámara" title="Arrastra para mover la cámara">⋮</button>
+          </div>
+          <div class="camera-hint" id="cameraHint">Activa la cámara para empezar a conectar estrellas</div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-label"><span>Conexiones</span><strong id="progressText">0 / 9</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Progreso de la constelación" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+
+        <div class="template-actions">
+          <label for="constellationSelect">Constelación</label>
+          <select id="constellationSelect" aria-label="Seleccionar constelación"></select>
+          <div class="thread-picker" role="group" aria-label="Color del hilo">
+            <span>Hilo</span>
+            <button type="button" class="thread-swatch selected" data-color="#F6C453" aria-pressed="true"><i></i>Dorado</button>
+            <button type="button" class="thread-swatch" data-color="#FFFFFF" aria-pressed="false"><i></i>Blanco</button>
+          </div>
+        </div>
+
+        <div class="camera-actions">
+          <button class="button button-primary" id="startCamera">Activar cámara</button>
+          <button class="button button-secondary" id="stopCamera" disabled>Detener</button>
+          <label class="camera-select-label" for="cameraSelect">Dispositivo</label>
+          <select id="cameraSelect" aria-label="Seleccionar cámara"><option value="">Cámara predeterminada</option></select>
+          <label class="mirror-option"><input id="mirrorCorrection" type="checkbox" checked> Corregir imagen espejada</label>
+        </div>
+
+        <section class="completion-card" id="completionCard" hidden aria-live="polite">
+          <div class="completion-art" id="completionArt"></div>
+          <div class="completion-copy">
+            <p class="eyebrow">¡CONSTELACIÓN COMPLETADA!</p>
+            <h3 id="completionTitle">Orión</h3>
+            <p id="completionDescription">Has unido todas sus estrellas.</p>
+            <button class="button button-secondary" id="saveCanvas">Guardar mapa PNG</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / CÓMO JUGAR</p><h2>Sigue el hilo</h2></div></div>
+        <div class="gesture-card">
+          <div class="gesture-symbol">✌</div>
+          <div><strong>Une las estrellas con una pinza</strong><p>Junta el pulgar y el índice sobre una estrella. Sin soltarlos, mueve la mano a otra estrella conectada.</p></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-star"></span><span>Estrellas brillantes: puntos que debes conectar.</span></div>
+          <div class="legend-item"><span class="legend-line"></span><span>Hilo luminoso: conexiones que ya has completado.</span></div>
+        </div>
+        <div class="control-actions">
+          <button class="button button-secondary full" id="clearCanvas">Empezar de nuevo</button>
+          <button class="button button-primary full" id="saveCanvasSide">Guardar mapa PNG</button>
+        </div>
+        <p class="privacy-note">La imagen de la cámara se procesa en el navegador. No se graba ni se envía a un servidor.</p>
+      </aside>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="info-card">
+        <p class="eyebrow">03 / TU PROGRESO</p>
+        <div class="metrics">
+          <div><span class="metric-label">Manos detectadas</span><strong id="handCount">0</strong></div>
+          <div><span class="metric-label">Acción</span><strong id="gestureState">En espera</strong></div>
+          <div><span class="metric-label">Estrellas unidas</span><strong id="strokeCount">0</strong></div>
+        </div>
+      </article>
+      <article class="info-card help-card">
+        <p class="eyebrow">CONSEJO</p>
+        <p>Mantén los dedos juntos durante todo el recorrido. Si te equivocas o llegas a otro grupo de estrellas, suelta la pinza y empieza un hilo nuevo; tu progreso se conserva.</p>
+      </article>
+    </section>
+    <footer><span>ManoStudio · Proyecto de Desarrollo de Interfaces</span><span>MediaPipe · Hand Landmarker</span></footer>
+  </main>
+  <script type="module" src="js/app.js?v=leo-8-edges"></script>
+</body>
+</html>
