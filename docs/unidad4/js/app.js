@@ -1,5 +1,5 @@
-import { CameraComponent } from "../../js/camera-component.js";
-import { COURT_SURFACES, TennisGame } from "./tennis-game.js";
+import { CameraComponent } from "../../js/gestion%20camara.js";
+import { COURT_SURFACES, TennisGame } from "./juego%20tenis.js";
 
 const $ = id => document.getElementById(id);
 const cameraVideo = $("cameraVideo");
@@ -227,7 +227,7 @@ async function startCamera() {
 
   try {
     if (!tracker) {
-      const { TennisHandTracker } = await import("./tennis-hand-tracker.js");
+      const { TennisHandTracker } = await import("./seguimiento%20mano.js");
       tracker = new TennisHandTracker();
       tracker.addEventListener("hands-detected", event => handleDetection(event.detail));
       tracker.addEventListener("tracker-error", event => {
@@ -354,13 +354,21 @@ camera.addEventListener("camera-stopped", () => {
 });
 
 game.addEventListener("scorechange", event => {
-  updateScoreboard(event.detail.scores);
-  const deuceAtNine = event.detail.scores[0] === 9 && event.detail.scores[1] === 9;
-  $("deuceNotice").hidden = !deuceAtNine;
-  $("matchScreen").classList.toggle("is-deuce", deuceAtNine);
+  const scores = event.detail.scores;
+  updateScoreboard(scores);
+  const deuceReached = scores[0] >= 9 && scores[1] >= 9;
+  $("deuceNotice").hidden = !deuceReached;
+  $("matchScreen").classList.toggle("is-deuce", deuceReached);
+  if (deuceReached) {
+    $("deuceTitle").textContent = scores[0] === scores[1]
+      ? `¡IGUALES! ${scores[0]} — ${scores[1]}`
+      : `¡VENTAJA DE ${Math.abs(scores[0] - scores[1])}!`;
+    $("deuceMessage").textContent =
+      "La bola sigue envuelta en llamas. Cada 4 toques se activa otro efecto.";
+  }
   if (event.detail.pointWinner !== null) {
     setMatchStatus(
-      `${players[event.detail.pointWinner]} suma un punto. Marcador ${event.detail.scores[0]} a ${event.detail.scores[1]}.`
+      `${players[event.detail.pointWinner]} suma un punto. Marcador ${scores[0]} a ${scores[1]}.`
     );
   }
 });

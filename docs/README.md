@@ -1,88 +1,56 @@
-# ManoStudio — Proyecto Unidad 3
+# ManoStudio: Hilos de estrellas
 
-**ManoStudio** es una aplicación web interactiva para descubrir constelaciones conectando estrellas con la mano. El usuario elige un patrón, junta pulgar e índice sobre una estrella y mantiene la pinza mientras desplaza el cursor hasta una estrella vecina. Al completar todas las conexiones se revela una ilustración de la figura.
+ManoStudio es una aplicación web interactiva para explorar constelaciones usando la cámara y los movimientos de la mano. El usuario elige un mapa del cielo y une sus estrellas con un gesto de pinza: acercando el pulgar y el índice. Al completar las conexiones, aparece una ilustración de la figura representada.
 
-## Tecnologías
+## ¿Qué se puede hacer?
 
-- HTML5 y CSS3 para la interfaz.
-- JavaScript modular (ES Modules).
-- MediaPipe Tasks Vision / Hand Landmarker para detectar los puntos de la mano.
-- Canvas API para dibujar el cielo, las estrellas, los hilos y exportar el mapa.
-- `getUserMedia()` para acceder a la cámara.
+- Escoger entre Orión, Osa Mayor, Osa Menor, Casiopea, Can Mayor, Tauro, Leo y Escorpio.
+- Unir las estrellas siguiendo las conexiones de cada constelación.
+- Cambiar el color del hilo entre dorado y blanco.
+- Ver el progreso, las indicaciones y el estado de la detección de la mano.
+- Mover la pequeña ventana de cámara para que no tape el mapa.
+- Reiniciar el mapa o guardar el resultado como imagen PNG.
+- Elegir una cámara y ajustar la corrección de espejo.
 
-## Requisitos
+## Cómo probarla
 
-- Google Chrome o Microsoft Edge actualizado.
-- Conexión a Internet para cargar MediaPipe y su modelo.
-- Webcam física o Iriun Webcam instalada en el ordenador.
-- Permiso de cámara concedido al navegador.
+La cámara debe abrirse desde `localhost` o desde una página HTTPS; no basta con abrir el archivo HTML directamente. Desde PowerShell, en la carpeta principal del proyecto:
 
-## Ejecutar en local
+```powershell
+Set-Location docs
+python -m http.server 8000
+```
 
-No abras `index.html` directamente con doble clic, porque el navegador puede bloquear los módulos y el acceso a la cámara.
+Después, abre <http://localhost:8000> en el navegador y acepta el permiso para usar la cámara. También se puede seleccionar una webcam conectada al ordenador, incluida una cámara de móvil configurada como webcam.
 
-1. Abre la carpeta del proyecto en Visual Studio Code.
-2. Instala la extensión **Live Server**.
-3. Pulsa con el botón derecho sobre `index.html` y selecciona **Open with Live Server**.
-4. Abre la aplicación en Chrome o Edge desde la dirección local que indique Live Server.
-5. Pulsa **Activar cámara** y concede el permiso.
+La detección de manos se carga desde MediaPipe a través de Internet, por lo que hace falta conexión. La imagen de la cámara se procesa en el navegador; la aplicación no la graba ni la envía a un servidor.
 
-También puedes usar cualquier servidor local que sirva archivos por HTTP en `localhost`.
+## Cómo funciona, explicado de forma sencilla
 
-## Usar el iPhone con Iriun Webcam
+1. La página muestra el mapa, los controles y la zona de cámara.
+2. Al activar la cámara, la aplicación prepara el detector de manos.
+3. El detector localiza la mano y el programa usa la posición del índice como cursor. Al juntar pulgar e índice se inicia el gesto de conexión.
+4. El mapa comprueba si el movimiento empieza sobre una estrella y llega a otra estrella que esté conectada según el patrón elegido.
+5. Cada conexión correcta actualiza el dibujo y el progreso. Al completar el patrón, se muestra la ilustración final.
 
-1. Instala Iriun Webcam en el iPhone desde App Store.
-2. Descarga e instala el programa de escritorio desde https://iriun.com/.
-3. Abre Iriun en el ordenador y en el iPhone. Conecta ambos a la misma red Wi-Fi; si tu versión y dispositivo lo permiten, también puedes probar USB.
-4. En Windows, comprueba que Iriun Webcam aparece como cámara disponible.
-5. Abre ManoStudio en Chrome/Edge y selecciona **Iriun Webcam** en el desplegable de dispositivos.
-6. Si no aparece, reinicia el navegador después de instalar el controlador y vuelve a comprobar los permisos de cámara.
+## Partes principales del proyecto
 
-## Publicar en GitHub Pages
+Los archivos de la aplicación están dentro de `docs/`:
 
-1. Crea un repositorio público llamado `ManoStudio`.
-2. Sube todos los archivos manteniendo la estructura de carpetas.
-3. En GitHub entra en **Settings → Pages**.
-4. En **Build and deployment**, selecciona **Deploy from a branch**.
-5. Selecciona la rama `main` y la carpeta `/ (root)`, y guarda.
-6. Espera a que GitHub Pages publique la web y abre la URL HTTPS desde el ordenador.
+- `index.html`: organiza la pantalla, el lienzo, los botones, los selectores y los mensajes.
+- `css/estilos.css`: define la apariencia y la adaptación de la interfaz a distintos tamaños de pantalla.
+- `js/app.js`: coordina las acciones de la página: activar la cámara, cambiar de constelación, interpretar el gesto y actualizar el progreso.
+- `js/constelaciones.js`: contiene los datos de las constelaciones —nombres, estrellas y conexiones— y prepara la ilustración que aparece al terminar.
+- `js/gestion camara.js`: solicita acceso a la cámara, permite enumerar dispositivos y detenerla.
+- `js/seguimiento mano.js`: utiliza MediaPipe para detectar la mano y comunicar su posición al resto de la aplicación.
+- `js/plantilla dibujo.js`: dibuja el cielo, las estrellas y los hilos; también controla las conexiones válidas y guarda el lienzo como PNG.
 
-## Componentes desarrollados
+## Relación con lo trabajado en la unidad
 
-| Componente | Responsabilidad | API principal |
-|---|---|---|
-| `CameraComponent` | Gestiona permisos, selección, inicio y parada de cámara | `start()`, `stop()`, `listDevices()`, `active` |
-| `HandTracker` | Inicializa MediaPipe y detecta puntos de la mano | `initialize()`, `start()`, `stop()`, `close()` |
-| `constellations.js` | Define estrellas, conexiones y figuras reveladas de las ocho constelaciones | `constellations`, `createConstellationIllustration()` |
-| `DrawingBoard` | Dibuja el campo estelar, registra conexiones y exporta el mapa | `setConstellation()`, `setLineColor()`, `updateCursor()`, `reset()`, `save()` |
+La aplicación pone en práctica la creación de componentes visuales reutilizables, uno de los temas centrales de la unidad. En lugar de concentrar toda la lógica en un único bloque, cada clase se ocupa de una parte concreta: `gestion camara` gestiona la cámara, `seguimiento mano` detecta la mano y `plantilla dibujo` dibuja el mapa y controla las conexiones.
 
-El catálogo incluye Orión, Osa Mayor, Osa Menor, Casiopea, Can Mayor, Tauro, Leo y Escorpio. Cada estrella muestra su nombre al pasar el cursor; al iniciar un hilo, las estrellas conectadas se señalan con un anillo discontinuo para orientar el siguiente trazo.
-El patrón de Leo incluye Eta Leonis entre Regulus y Algieba para completar la hoz: sus nueve estrellas se unen con ocho conexiones, suficientes para recorrer la figura completa. La ventana de cámara se puede arrastrar desde el control de puntos y queda limitada al lienzo.
+También se aplica la **encapsulación** que se trabaja en el tema: cada componente guarda los detalles que necesita internamente y ofrece operaciones claras para que el resto de la aplicación lo utilice. Por ejemplo, el tablero expone acciones como `constelaciones()`, `reset()` y `save()`, sin que `app.js` tenga que encargarse de cómo se dibujan las estrellas o cómo se comprueba cada conexión.
 
-## Interacción
+La comunicación entre componentes se realiza mediante **eventos**, otro concepto de la unidad. La cámara avisa cuando está lista o se detiene, y el detector comunica las manos encontradas. Así, `app.js` puede reaccionar a esos cambios y actualizar los mensajes y el progreso sin mezclar esas tareas con el código interno de cada componente. Las constelaciones, por su parte, se describen con datos —estrellas y conexiones— que el tablero utiliza para presentar cada mapa.
 
-- La cámara y el cursor no están invertidos: ambos siguen la misma dirección.
-- La corrección de espejo horizontal está activada inicialmente y transforma tanto la vista de cámara como el cursor; se puede desactivar para cámaras que ya entregan una imagen sin espejo.
-- Mantén pulgar e índice juntos desde una estrella hasta una estrella vecina resaltada.
-- Suelta la pinza para iniciar otro hilo cuando quieras cambiar de rama o alcanzar un grupo separado; las conexiones que ya hiciste se conservan.
-- Las conexiones ya completadas quedan dibujadas con el color de hilo seleccionado: dorado o blanco.
-- Se puede reiniciar el mapa o descargar como PNG el cielo y las conexiones realizadas.
-- Al completar el patrón, aparece una ilustración de la figura inspirada en esa constelación.
-
-## Privacidad y limitaciones
-
-La imagen de la cámara se procesa en el navegador. No se graba ni se envía a un servidor. La aplicación necesita Internet para descargar MediaPipe, sus recursos WASM y el modelo. La precisión depende de la iluminación, distancia y calidad de cámara, y la detección se limita a una mano. La cámara requiere `localhost` o HTTPS.
-
-Las posiciones son esquemáticas, para facilitar la actividad y hacer los puntos alcanzables con el cursor. Las ilustraciones de revelación son representaciones originales de las figuras.
-
-## Pruebas manuales
-
-Consulta [TESTS.md](./TESTS.md) para el recorrido de verificación.
-
-## Proyecto de Unidad 4
-
-El minijuego de tenis para dos jugadores, controlado por cámara o teclado, está en [unidad4/](./unidad4/). Su guía de ejecución y pruebas está en [unidad4/README.md](./unidad4/README.md).
-
-## Autoría
-
-Proyecto académico para el módulo **Desarrollo de Interfaces**, Unidad 3: **Creación de componentes visuales**.
+Por último, la interfaz ofrece **respuesta visual al usuario**: indica si la cámara está activa, qué gesto se está realizando y cuántas conexiones se han completado. El lienzo muestra el dibujo y el avance, mientras que los controles permiten cambiar de constelación, reiniciar y guardar el resultado. Estos ejemplos relacionan la aplicación con la organización, las propiedades y métodos, los eventos y la integración de componentes explicados en la U3.

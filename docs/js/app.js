@@ -1,7 +1,7 @@
-import { CameraComponent } from "./camera-component.js";
-import { HandTracker } from "./hand-tracker.js";
-import { DrawingBoard } from "./drawing-board.js";
-import { constellations, createConstellationIllustration } from "./constellations.js?v=leo-8-edges";
+import { CameraComponent } from "./gestion camara.js";
+import { HandTracker } from "./seguimiento mano.js";
+import { DrawingBoard } from "./plantilla dibujo.js";
+import { constellations, createConstellationIllustration } from "./constelaciones.js?v=leo-8-edges";
 
 const $ = id => document.getElementById(id);
 const video = $("cameraVideo");

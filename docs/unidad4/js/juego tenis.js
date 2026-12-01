@@ -65,6 +65,7 @@ export class TennisGame extends EventTarget {
   #devicePixelRatio = 1;
   #trail = [];
   #rallyHits = 0;
+  #deuceReached = false;
   #powerUp = null;
   #powerUpStartedAt = 0;
   #speedDropPending = false;
@@ -99,6 +100,7 @@ export class TennisGame extends EventTarget {
       paddle.targetY = 0.5;
       paddle.direction = 0;
     });
+    this.#deuceReached = false;
     this.#ball = { x: 0.5, y: 0.5, vx: 0, vy: 0, height: 0, vz: 0, bounces: 0 };
     this.#trail = [];
     this.resize();
@@ -207,7 +209,6 @@ export class TennisGame extends EventTarget {
         }
       }
       this.#notifyPowerUpChange();
-      return;
     }
 
     this.#rallyHits += 1;
@@ -340,6 +341,9 @@ export class TennisGame extends EventTarget {
 
   #scorePoint(winner) {
     this.#scores[winner] += 1;
+    if (this.#scores[0] >= 9 && this.#scores[1] >= 9) {
+      this.#deuceReached = true;
+    }
     this.#ball = { x: 0.5, y: 0.5, vx: 0, vy: 0, height: 0, vz: 0, bounces: 0 };
     this.#trail = [];
     this.#clearRallyEffects();
@@ -411,6 +415,7 @@ export class TennisGame extends EventTarget {
 
     const blinkPhase = (performance.now() - this.#powerUpStartedAt) % 600;
     const ballVisible = this.#powerUp?.type !== "invisible" || blinkPhase < 420;
+    const fireActive = this.#deuceReached || this.#powerUp?.type === "fire";
     if (ballVisible) {
       this.#trail.forEach((point, index) => {
         context.globalAlpha = (index + 1) / this.#trail.length * 0.32;
@@ -446,16 +451,17 @@ export class TennisGame extends EventTarget {
     const groundY = this.#ball.y * height;
     const ballY = (this.#ball.y - this.#ball.height * 0.78) * height;
     const radius = this.#ballRadius();
-    if (!ballVisible) return;
 
-    context.save();
-    context.fillStyle = "rgba(5, 28, 19, 0.28)";
-    context.beginPath();
-    context.ellipse(ballX, groundY, radius * 1.15, radius * 0.48, 0, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
+    if (ballVisible) {
+      context.save();
+      context.fillStyle = "rgba(5, 28, 19, 0.28)";
+      context.beginPath();
+      context.ellipse(ballX, groundY, radius * 1.15, radius * 0.48, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
 
-    if (this.#powerUp?.type === "fire") {
+    if (fireActive) {
       const direction = Math.sign(this.#ball.vx || 1);
       context.save();
       context.shadowColor = "#ff6138";
@@ -490,6 +496,8 @@ export class TennisGame extends EventTarget {
       context.fill();
       context.restore();
     }
+
+    if (!ballVisible) return;
 
     context.save();
     context.shadowColor = "#f4ff85";

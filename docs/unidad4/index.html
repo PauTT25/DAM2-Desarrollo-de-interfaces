@@ -6,7 +6,7 @@
   <meta name="description" content="Un minijuego de tenis para dos jugadores, controlado con las manos o el teclado.">
   <meta name="theme-color" content="#f2f0e5">
   <title>Rally Court | Tenis para dos</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/estilos.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -172,8 +172,8 @@
       </div>
 
       <div class="deuce-notice" id="deuceNotice" role="status" aria-live="polite" hidden>
-        <strong>¡9 — 9!</strong>
-        <span>Tras cuatro devoluciones seguidas, se activa el efecto de fuego.</span>
+        <strong id="deuceTitle">¡9 — 9!</strong>
+        <span id="deuceMessage">La bola sigue envuelta en llamas. Cada 4 toques se activa otro efecto.</span>
       </div>
       <p class="match-status" id="matchStatus" role="status" aria-live="polite">Mueve las manos para colocar las raquetas.</p>
       <div class="serve-prompt" id="servePrompt" hidden>

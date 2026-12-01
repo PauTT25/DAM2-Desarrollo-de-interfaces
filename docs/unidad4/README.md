@@ -1,67 +1,51 @@
-# Rally Court — Proyecto Unidad 4
+# Rally Court: tenis para dos
 
-Rally Court es un minijuego de tenis local para dos personas. La pista se divide en el lado izquierdo y el derecho; cada jugador mueve su raqueta con la mano y devuelve una pelota que cruza la red. También se puede jugar sin cámara con teclado o controles táctiles.
+Rally Court es un minijuego de tenis para dos personas que comparten una pantalla y una pista. El objetivo es devolver la pelota con la raqueta antes de que se escape. Se puede jugar moviendo las manos delante de una cámara, con el teclado o con los botones de la pantalla táctil.
 
-## Preparar el partido
+## Cómo se juega
 
-1. Escribe los nombres de los dos jugadores en el menú.
-2. Si quieres jugar con movimiento, activa la cámara y concede permiso. La aplicación solicita 640 × 480 para reducir el trabajo del detector; se requiere Internet para descargar MediaPipe y su modelo.
-3. Coloca a cada persona frente a su mitad de la imagen: la mano situada a la izquierda controla el lado izquierdo, y la de la derecha controla el lado derecho. Mover la mano hacia arriba o abajo posiciona la raqueta.
-4. Pulsa **Empezar partido**. La pelota espera el saque manual y el juego indica quién saca. Con la cámara activa, el servidor puede cerrar el puño durante unos instantes para sacar; también está disponible el botón **Sacar** como alternativa. Sin cámara, usa el botón. Después de cada punto, quien lo ganó saca el siguiente.
-5. Si no activas la cámara, la partida funciona igualmente con:
-   - Jugador del lado izquierdo: `W` / `S`.
-   - Jugador del lado derecho: flechas `↑` / `↓`.
-   - En pantallas táctiles, mantén pulsadas las flechas de cada jugador.
+1. Escribe el nombre de cada jugador y elige una superficie: tierra batida, pista dura o césped.
+2. Si quieres jugar con movimiento, activa la cámara y acepta el permiso del navegador. La cámara es opcional.
+3. Pulsa **Empezar partido**. Cada jugador controla la raqueta de su lado y debe interceptar la pelota cuando llegue.
+4. El primer jugador que llegue a 10 puntos gana, siempre que tenga al menos dos puntos de ventaja. Con 9 puntos para cada uno, el partido continúa hasta que alguien consiga esa diferencia.
 
-La detección admite hasta dos manos. Si solo se detecta una, controla el lado en el que aparece dentro de la imagen. Puedes detener la cámara y continuar con los controles alternativos.
+Los controles disponibles son:
 
-## Superficies y bote
+- **Cámara:** colocaos en las dos mitades de la imagen; las raquetas siguen la posición de las manos. El jugador que saca puede cerrar el puño o pulsar el botón **Sacar**.
+- **Teclado:** el jugador de la izquierda usa **W** y **S**; el de la derecha, las flechas **↑** y **↓**.
+- **Pantalla táctil o ratón:** mantén pulsadas las flechas que aparecen bajo la pista para mover cada raqueta.
 
-Antes de empezar, elige tierra batida, pista dura o césped. Cada vez que la pelota toca el suelo, la superficie cambia cuánto pierde de velocidad y cuánto rebota: la tierra la frena más y produce un bote alto; el césped conserva más velocidad y produce un bote bajo; la pista dura queda entre ambas. El bote también dibuja una sombra y una trayectoria para dar sensación de altura al pasar la red.
+Durante los intercambios pueden aparecer efectos especiales, como un aumento de velocidad o una pelota intermitente. Al llegar al 9-9, la pelota permanece envuelta en llamas durante el resto del partido y cada cuatro devoluciones se activa otro efecto. La superficie seleccionada también cambia cómo se comporta la pelota al botar.
 
-El movimiento usa pasos de simulación estables aunque el navegador pierda algún fotograma, y el detector limita las inferencias a 20 por segundo para dejar tiempo al dibujo de la pista.
+## Cómo abrirlo
 
-## Ritmo y efectos de rally
+El navegador necesita ejecutar la página desde `localhost` o desde una dirección HTTPS para permitir el uso de la cámara. Desde PowerShell, inicia un servidor local en la carpeta `docs`:
 
-La velocidad normal de la pelota se ha reducido ligeramente para que haya más tiempo para reaccionar. La superficie seleccionada se muestra también como una vista previa de la pista en el menú.
+```powershell
+Set-Location docs
+python -m http.server 8000
+```
 
-Cada cuatro devoluciones seguidas se activa un efecto aleatorio durante tres toques más: cambio de ritmo o parpadeo con intervalos breves de invisibilidad. Con el cambio de ritmo, la pelota acelera al siguiente golpe afectado y reduce su velocidad al cruzar media pista, dando al rival más tiempo para reaccionar; el patrón se repite en los golpes afectados restantes. El parpadeo se detiene al terminar el efecto. Si el marcador está exactamente 9–9, aparece un aviso destacado y, tras cuatro devoluciones seguidas, se activa el efecto de fuego; la pelota gana un 12 % de velocidad. En otros marcadores no aparece el efecto de fuego. El indicador sobre la pista muestra el efecto y los toques que quedan. Perder el punto reinicia la cuenta.
+Abre <http://localhost:8000/unidad4/>. Para el control por movimiento hace falta conexión a Internet, ya que el detector de manos y su modelo se cargan desde MediaPipe. Si no activas la cámara, puedes jugar igualmente con el teclado o los controles táctiles.
 
-## Puntuación
+La aplicación procesa la imagen en el navegador; no la graba ni la envía a un servidor.
 
-Gana quien alcance al menos 10 puntos y tenga dos puntos de ventaja. Con 10–9 se continúa; 11–9 termina el partido. Si se llega a 10–10, hace falta llegar a 12–10. La partida no tiene límite de puntos mientras nadie gane por dos.
+## Partes principales del código
 
-## Ejecutar en local
+Los archivos del juego están en `docs/unidad4/`:
 
-La cámara requiere `localhost` o HTTPS; abrir el archivo HTML directamente no es suficiente.
+- `index.html`: contiene la pantalla de preparación, el marcador, la pista, las instrucciones y los controles.
+- `css/estilos.css`: define los colores, la distribución de los elementos y su adaptación a pantallas pequeñas.
+- `js/app.js`: conecta los controles de la página con la cámara y el juego. También actualiza los nombres, el marcador, los avisos y el resultado.
+- `js/juego tenis.js`: lleva la partida: mueve la pelota y las raquetas, comprueba los rebotes, suma puntos y determina el ganador.
+- `js/seguimiento mano.js`: usa MediaPipe para detectar hasta dos manos y comunicar sus posiciones al juego.
 
-1. Abre `docs/unidad4/index.html` con Live Server en Visual Studio Code, o inicia un servidor desde la raíz del repositorio:
+La gestión de la cámara se comparte con la aplicación de la U3 y está en `docs/js/gestion camara.js`.
 
-   ```powershell
-   python -m http.server 8000
-   ```
+## Relación con lo trabajado en la unidad
 
-2. Abre `http://localhost:8000/docs/unidad4/` en Chrome o Edge actualizado.
-3. Usa **Activar cámara** y selecciona el dispositivo si es necesario. Puedes jugar sin conceder permiso si prefieres teclado o tacto.
+El proyecto aplica ideas de diseño de interfaces vistas en la U4. La pantalla inicial separa la preparación (nombres, superficie y cámara) de la pantalla de partido, para que las opciones necesarias aparezcan antes de empezar. Durante el juego, el marcador, los mensajes de estado y el aviso de saque muestran qué está ocurriendo y qué puede hacer cada jugador. Esto se relaciona con la importancia de una navegación comprensible y de ofrecer respuesta a las acciones del usuario.
 
-## Probar con iPhone e Iriun Webcam
+También se ve la jerarquía visual: el marcador y la pista ocupan un lugar destacado, mientras que los controles y la información complementaria se mantienen accesibles sin competir con la partida. Los botones tienen etiquetas claras y estados desactivados cuando una acción aún no está disponible; por ejemplo, **Sacar** se habilita cuando corresponde. Los avisos de cámara y de resultado ayudan a entender tanto los cambios normales como los errores.
 
-1. Instala Iriun Webcam en el iPhone y el programa/controlador de escritorio desde [iriun.com](https://iriun.com/).
-2. Abre Iriun en ambos dispositivos y conéctalos siguiendo las instrucciones de Iriun; normalmente deben usar la misma red Wi-Fi.
-3. Comprueba en Windows que **Iriun Webcam** aparece como dispositivo de vídeo.
-4. Abre Rally Court desde `localhost` o HTTPS. Elige **Iriun Webcam**, activa la cámara y comprueba que las dos personas aparecen en mitades distintas de la vista.
-5. Si la cámara no aparece, reinicia el navegador y revisa los permisos de cámara del sistema y del navegador.
-
-Para publicar los dos proyectos en GitHub Pages, usa la carpeta `docs/` como origen. Rally Court estará disponible en la ruta `/unidad4/`; la cámara funcionará desde la URL HTTPS.
-
-## Diseño de interfaz y privacidad
-
-- Los nombres se introducen antes de jugar; marcador, lados y controles permanecen identificados durante la partida.
-- Los mensajes de cámara, detección, puntos y resultado proporcionan feedback; los errores de permiso se explican sin impedir jugar con teclado.
-- El marcador y los estados se comunican también con tecnologías de asistencia. Los controles tienen etiquetas, foco visible y alternativas no gestuales.
-- La cámara se procesa en el navegador; las imágenes no se graban ni se envían a un servidor.
-- La interfaz utiliza una paleta deportiva, jerarquía clara, diseño adaptable y animación respetuosa con `prefers-reduced-motion`.
-
-## Pruebas manuales
-
-Consulta [TESTS.md](./TESTS.md) para probar la preparación, los gestos, los controles, los efectos y las reglas de puntuación.
+La accesibilidad y la variedad de interacción también están presentes. Los campos tienen etiquetas, los botones incluyen nombres comprensibles para lectores de pantalla y los mensajes importantes se anuncian al cambiar. Además, el teclado y los controles táctiles permiten jugar sin cámara, y el diseño adapta la pista y la disposición de los controles a pantallas más pequeñas. Son ejemplos prácticos de los contenidos de la unidad sobre controles, feedback, accesibilidad y adaptación de la interfaz a las personas que la utilizan.
